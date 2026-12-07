@@ -55,8 +55,8 @@
 .project-art--arguii{background:#91bac5;color:#10201b}
 .project-art--rosso strong,.project-art--getit strong,.project-art--servimatch strong,.project-art--ecobaby strong,.project-art--moscato strong,.project-art--arguii strong{position:relative;z-index:2;font:clamp(45px,5.5vw,72px)/.82 var(--display);letter-spacing:-.02em}
 .project-card--rosso{background:#bd805e}.project-card--getit{background:#cba64a;color:#15221d}.project-card--servimatch{background:#899bb2;color:#10201b}.project-card--ecobaby{background:#91aa95;color:#10201b}.project-card--moscato{background:#b85b4d}.project-card--arguii{background:#8aafb9;color:#10201b}
-.project-art--banner{height:auto;aspect-ratio:4/3;padding:0;background:#12325f}
-.project-art--banner img{display:block;width:100%;height:100%;object-fit:contain;border-radius:inherit}
+.project-art--banner{display:block;height:auto;min-height:0;max-height:none;aspect-ratio:auto;padding:0;background:#12325f}
+.project-art--banner img{display:block;width:100%;height:auto;object-fit:contain;border-radius:inherit}
 .project-card[class*="project-card--"]{background:#fff8ee;color:var(--ink);border:1px solid rgba(7,22,19,.12);box-shadow:0 8px 24px rgba(7,22,19,.06)}
 .project-card__bottom{background:#fff8ee;color:var(--ink)}
 @keyframes projectTicker{to{transform:translateX(-50%)}}
