@@ -1,6 +1,25 @@
 const toggle = document.querySelector('.menu-toggle');
 const menu = document.querySelector('#mobile-menu');
+const siteHeader = document.querySelector('.site-header');
 let activeLanguage = 'es';
+
+let previousScrollY = window.scrollY;
+let headerScrollFrame = false;
+window.addEventListener('scroll', () => {
+  if (headerScrollFrame) return;
+  headerScrollFrame = true;
+  requestAnimationFrame(() => {
+    const currentScrollY = window.scrollY;
+    const delta = currentScrollY - previousScrollY;
+    if (currentScrollY < 100 || delta < -4) {
+      siteHeader.classList.remove('is-hidden');
+    } else if (delta > 4 && toggle.getAttribute('aria-expanded') !== 'true') {
+      siteHeader.classList.add('is-hidden');
+    }
+    previousScrollY = currentScrollY;
+    headerScrollFrame = false;
+  });
+}, { passive: true });
 
 toggle.addEventListener('click', () => {
   const open = toggle.getAttribute('aria-expanded') === 'true';
@@ -78,6 +97,83 @@ if (projectRail) {
       }
     });
   });
+
+  let pointerStart = null;
+  let suppressProjectClick = false;
+  const dragIndicator = document.createElement('img');
+  dragIndicator.className = 'project-drag-indicator';
+  dragIndicator.src = 'assets/idaYvuelta-arrows.svg';
+  dragIndicator.alt = '';
+  dragIndicator.setAttribute('aria-hidden', 'true');
+  document.body.append(dragIndicator);
+  const moveDragIndicator = (x, y) => {
+    dragIndicator.style.left = `${x}px`;
+    dragIndicator.style.top = `${y}px`;
+  };
+
+  projectRail.addEventListener('pointerdown', (event) => {
+    if (event.button !== 0 || !event.isPrimary) return;
+    const transform = new DOMMatrixReadOnly(getComputedStyle(track).transform);
+    pointerStart = {
+      id: event.pointerId,
+      x: event.clientX,
+      trackX: transform.m41,
+      delta: 0,
+      moved: false,
+    };
+    projectRail.setPointerCapture(event.pointerId);
+    moveDragIndicator(event.clientX, event.clientY);
+    dragIndicator.classList.add('is-visible');
+  });
+
+  projectRail.addEventListener('pointermove', (event) => {
+    if (!pointerStart || event.pointerId !== pointerStart.id) return;
+    moveDragIndicator(event.clientX, event.clientY);
+    pointerStart.delta = event.clientX - pointerStart.x;
+    if (!pointerStart.moved && Math.abs(pointerStart.delta) > 5) {
+      pointerStart.moved = true;
+      projectRail.classList.add('is-dragging');
+    }
+    if (pointerStart.moved) {
+      event.preventDefault();
+      track.style.translate = `${pointerStart.delta}px 0px`;
+    }
+  });
+
+  const finishProjectDrag = (event) => {
+    if (!pointerStart || event.pointerId !== pointerStart.id) return;
+    const drag = pointerStart;
+    pointerStart = null;
+    dragIndicator.classList.remove('is-visible');
+    projectRail.classList.remove('is-dragging');
+    if (drag.moved) {
+      const finalX = drag.trackX + drag.delta;
+      const animation = track.getAnimations()[0];
+      const loopWidth = track.scrollWidth / 2;
+      const duration = animation?.effect?.getTiming().duration;
+      track.style.translate = 'none';
+      if (animation && loopWidth && Number.isFinite(duration)) {
+        const offset = ((-finalX % loopWidth) + loopWidth) % loopWidth;
+        animation.currentTime = (offset / loopWidth) * duration;
+      } else {
+        track.dataset.offset = String(-finalX);
+        track.style.transform = `translateX(${finalX}px)`;
+      }
+      suppressProjectClick = event.type !== 'pointercancel';
+      window.setTimeout(() => { suppressProjectClick = false; }, 0);
+    }
+    if (projectRail.hasPointerCapture(event.pointerId)) projectRail.releasePointerCapture(event.pointerId);
+  };
+
+  projectRail.addEventListener('pointerup', finishProjectDrag);
+  projectRail.addEventListener('pointercancel', finishProjectDrag);
+  projectRail.addEventListener('lostpointercapture', finishProjectDrag);
+  projectRail.addEventListener('click', (event) => {
+    if (!suppressProjectClick) return;
+    event.preventDefault();
+    event.stopPropagation();
+    suppressProjectClick = false;
+  }, true);
 }
 
 const languageCopy = {
@@ -93,14 +189,28 @@ const languageCopy = {
   '#brands-title': ['Brands that trusted my work'],
   '.work-heading h2': ['From problem<br><em>to real product.</em>'],
   '.work-heading__copy': ['UX/UI design, e-commerce, and digital products. From discovery and strategy to prototyping and implementation.'],
-  '.project-card__bottom > span:first-child': [
-    'Architecture · UI · Cross-sell / upsell',
-    'Web presence · Identity · Communication',
-    'Delivery app · Shopping flows · UX/UI',
-    'Research · Information architecture · Prototypes',
-    'Flows · Wireframes · Design system',
-    'Identity · Landing page · Social content',
-    'Branding · Landing page · Social media',
+  '.project-card__index': [
+    'PROJECT 01 / 07', 'PROJECT 02 / 07', 'PROJECT 03 / 07',
+    'PROJECT 04 / 07', 'PROJECT 05 / 07', 'PROJECT 06 / 07', 'PROJECT 07 / 07',
+  ],
+  '.project-card__title': [
+    'UX THAT CONVERTS', 'POWERING DIGITAL', 'SHOPPING, WITHOUT FRICTION',
+    'CONNECTING PEOPLE AND TALENT', 'GROW WITH CONFIDENCE',
+    'A TASTE OF THE EXPERIENCE', 'MATE, CULTURE, AND BRAND',
+  ],
+  '.project-card__description': [
+    'DTC e-commerce architecture, UI, and product optimization for a direct-to-consumer brand.',
+    'Website design, brand identity, and communication for an industrial company.',
+    'UX/UI for a simple supermarket and delivery experience.',
+    'End-to-end UX/UI design connecting people with services.',
+    'A mobile experience to discover, buy, and sell children’s products.',
+    'Branding, landing page, and front-end development for Moscato Pizza.',
+    'Brand identity and digital experience for Argüii Mate Bar.',
+  ],
+  '.project-card__signature': [
+    'PRODUCT DESIGN · E-COMMERCE', 'WEB DESIGN · BRAND IDENTITY', 'MOBILE APP · UX/UI',
+    'UX RESEARCH · PRODUCT DESIGN', 'MOBILE MARKETPLACE · UX/UI',
+    'BRANDING · WEB DEVELOPMENT', 'BRANDING · WEB EXPERIENCE',
   ],
   '.work-footer > span': ['Have a digital challenge in mind?'],
   '.work-footer > a': ['Let’s talk about your project <span>↗</span>'],
@@ -120,6 +230,11 @@ const languageCopy = {
   ],
   '#certifications-title': ['Certifications'],
   '.certifications-heading p': ['Digital products, programming, analytics, and English.'],
+  '.booking-cta__eyebrow': ["LET’S TALK"],
+  '#booking-title': ['WHAT CAN WE<br>MAKE REAL?'],
+  '.booking-cta__copy': ['Let’s talk through your idea<br>and make it a digital product.'],
+  '.booking-cta__button': ['Schedule a meeting'],
+  '.booking-cta__note': ['100% FREE'],
   '.cert-card__title': [
     'Google Analytics Certification', 'Google Ads Search', 'User Experience (UX) Design',
     'English for Interactions in the Workplace', 'Full Stack Web Development',
@@ -135,7 +250,7 @@ const languageCopy = {
   '.contact-kicker': ['AVAILABLE FOR PROJECTS · 2027'],
   '#contact-title': ['LET’S MAKE<br>YOUR IDEA<br><em>WORK.</em>'],
   '.contact-lead': ['Need to launch a store, improve an experience, or take an app from concept to prototype? I can help turn the challenge into a clear, useful product built to grow.'],
-  '.contact-socials a[href^="https://"]': ['Behance ↗'],
+  '.contact-methods__list a span': ['LinkedIn', 'WhatsApp', 'Email Franco', 'Behance', '@_lemosfran'],
   '.form-submit': ['Send message'],
   '.form-note': ['Submitting opens your email app with the message ready to send.'],
   '.footer-brand p': ['I design and build digital products that connect people, ideas, and businesses.'],
@@ -143,7 +258,6 @@ const languageCopy = {
   '.footer-contact > span': ['Have a project in mind?'],
   '.footer-contact > a:not(.footer-email)': ['Let’s talk'],
   '.footer-bottom > span': ['© 2027 Franco Lemos · Argentina'],
-  '.footer-bottom > a:last-child': ['Back to top ↑'],
 };
 
 function setLeadingText(element, value) {
