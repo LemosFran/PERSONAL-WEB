@@ -36,16 +36,48 @@ menu.querySelectorAll('a').forEach((link) => {
   });
 });
 
-document.querySelector('#contact-form').addEventListener('submit', (event) => {
+document.querySelector('#contact-form').addEventListener('submit', async (event) => {
   event.preventDefault();
-  const data = new FormData(event.currentTarget);
-  const subject = activeLanguage === 'en'
-    ? `Project inquiry from ${data.get('nombre')} ${data.get('apellido')}`
-    : `Consulta de ${data.get('nombre')} ${data.get('apellido')}`;
-  const body = activeLanguage === 'en'
-    ? [`Name: ${data.get('nombre')} ${data.get('apellido')}`, `Email: ${data.get('email')}`, `How you found me: ${data.get('origen') || 'Not specified'}`, '', data.get('mensaje')].join('\n')
-    : [`Nombre: ${data.get('nombre')} ${data.get('apellido')}`, `Email: ${data.get('email')}`, `Cómo llegó: ${data.get('origen') || 'No especificado'}`, '', data.get('mensaje')].join('\n');
-  window.location.href = `mailto:lemosf199@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  const form = event.currentTarget;
+  const formData = Object.fromEntries(new FormData(form).entries());
+  const status = form.querySelector('.form-note');
+  const submitButton = form.querySelector('.form-submit');
+  if (formData._honey) return;
+
+  const isEnglish = activeLanguage === 'en';
+  submitButton.disabled = true;
+  submitButton.textContent = isEnglish ? 'Sending…' : 'Enviando…';
+  status.textContent = isEnglish ? 'Sending your message…' : 'Enviando tu mensaje…';
+
+  try {
+    const response = await fetch('https://formsubmit.co/ajax/lemosf199@gmail.com', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({
+        ...formData,
+        _subject: isEnglish
+          ? `Portfolio inquiry from ${formData.nombre} ${formData.apellido}`
+          : `Consulta desde el portfolio de ${formData.nombre} ${formData.apellido}`,
+        _template: 'table',
+        _captcha: 'false',
+      }),
+    });
+    const result = await response.json();
+    if (!response.ok || result.success === false || result.success === 'false') {
+      throw new Error(result.message || 'Form submission failed');
+    }
+    form.reset();
+    status.textContent = isEnglish
+      ? 'Message sent. Thanks for reaching out — I’ll get back to you soon.'
+      : 'Mensaje enviado. Gracias por escribirme; te responderé pronto.';
+  } catch {
+    status.textContent = isEnglish
+      ? 'The message could not be sent. Please email me at lemosf199@gmail.com.'
+      : 'No se pudo enviar el mensaje. Escribime a lemosf199@gmail.com.';
+  } finally {
+    submitButton.disabled = false;
+    submitButton.textContent = activeLanguage === 'en' ? 'Send message' : 'Enviar mensaje';
+  }
 });
 
 document.querySelectorAll('.experience-toggle').forEach((button) => {
@@ -98,82 +130,7 @@ if (projectRail) {
     });
   });
 
-  let pointerStart = null;
-  let suppressProjectClick = false;
-  const dragIndicator = document.createElement('img');
-  dragIndicator.className = 'project-drag-indicator';
-  dragIndicator.src = 'assets/idaYvuelta-arrows.svg';
-  dragIndicator.alt = '';
-  dragIndicator.setAttribute('aria-hidden', 'true');
-  document.body.append(dragIndicator);
-  const moveDragIndicator = (x, y) => {
-    dragIndicator.style.left = `${x}px`;
-    dragIndicator.style.top = `${y}px`;
-  };
 
-  projectRail.addEventListener('pointerdown', (event) => {
-    if (event.button !== 0 || !event.isPrimary) return;
-    const transform = new DOMMatrixReadOnly(getComputedStyle(track).transform);
-    pointerStart = {
-      id: event.pointerId,
-      x: event.clientX,
-      trackX: transform.m41,
-      delta: 0,
-      moved: false,
-    };
-    projectRail.setPointerCapture(event.pointerId);
-    moveDragIndicator(event.clientX, event.clientY);
-    dragIndicator.classList.add('is-visible');
-  });
-
-  projectRail.addEventListener('pointermove', (event) => {
-    if (!pointerStart || event.pointerId !== pointerStart.id) return;
-    moveDragIndicator(event.clientX, event.clientY);
-    pointerStart.delta = event.clientX - pointerStart.x;
-    if (!pointerStart.moved && Math.abs(pointerStart.delta) > 5) {
-      pointerStart.moved = true;
-      projectRail.classList.add('is-dragging');
-    }
-    if (pointerStart.moved) {
-      event.preventDefault();
-      track.style.translate = `${pointerStart.delta}px 0px`;
-    }
-  });
-
-  const finishProjectDrag = (event) => {
-    if (!pointerStart || event.pointerId !== pointerStart.id) return;
-    const drag = pointerStart;
-    pointerStart = null;
-    dragIndicator.classList.remove('is-visible');
-    projectRail.classList.remove('is-dragging');
-    if (drag.moved) {
-      const finalX = drag.trackX + drag.delta;
-      const animation = track.getAnimations()[0];
-      const loopWidth = track.scrollWidth / 2;
-      const duration = animation?.effect?.getTiming().duration;
-      track.style.translate = 'none';
-      if (animation && loopWidth && Number.isFinite(duration)) {
-        const offset = ((-finalX % loopWidth) + loopWidth) % loopWidth;
-        animation.currentTime = (offset / loopWidth) * duration;
-      } else {
-        track.dataset.offset = String(-finalX);
-        track.style.transform = `translateX(${finalX}px)`;
-      }
-      suppressProjectClick = event.type !== 'pointercancel';
-      window.setTimeout(() => { suppressProjectClick = false; }, 0);
-    }
-    if (projectRail.hasPointerCapture(event.pointerId)) projectRail.releasePointerCapture(event.pointerId);
-  };
-
-  projectRail.addEventListener('pointerup', finishProjectDrag);
-  projectRail.addEventListener('pointercancel', finishProjectDrag);
-  projectRail.addEventListener('lostpointercapture', finishProjectDrag);
-  projectRail.addEventListener('click', (event) => {
-    if (!suppressProjectClick) return;
-    event.preventDefault();
-    event.stopPropagation();
-    suppressProjectClick = false;
-  }, true);
 }
 
 const languageCopy = {
@@ -252,7 +209,7 @@ const languageCopy = {
   '.contact-lead': ['Need to launch a store, improve an experience, or take an app from concept to prototype? I can help turn the challenge into a clear, useful product built to grow.'],
   '.contact-methods__list a span': ['LinkedIn', 'WhatsApp', 'Email Franco', 'Behance', '@_lemosfran'],
   '.form-submit': ['Send message'],
-  '.form-note': ['Submitting opens your email app with the message ready to send.'],
+  '.form-note': ['Messages are sent to my inbox through FormSubmit.'],
   '.footer-brand p': ['I design and build digital products that connect people, ideas, and businesses.'],
   '.footer-nav a': ['Profile', 'Projects', 'Experience', 'Clients', 'What I do'],
   '.footer-contact > span': ['Have a project in mind?'],

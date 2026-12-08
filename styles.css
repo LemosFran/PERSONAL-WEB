@@ -121,13 +121,7 @@
 .contact-methods__list a:hover{color:#71866b}
 .contact-methods__list svg{width:18px;height:18px;flex:0 0 18px;fill:currentColor}
 .contact-methods__list a span{font-size:14px}
-.project-rail{cursor:grab;touch-action:pan-y}
-.project-rail.is-dragging{cursor:grabbing;user-select:none}
-.project-rail.is-dragging .project-track{animation-play-state:paused!important}
-.project-rail.is-dragging .project-card{pointer-events:none;transform:none;transition:none}
-.project-card img{-webkit-user-drag:none;user-select:none}
-.project-drag-indicator{position:fixed;z-index:30;left:0;top:0;width:82px;height:auto;pointer-events:none;opacity:0;transform:translate(14px,14px) scale(.88);transition:opacity .12s ease,transform .12s ease;will-change:opacity,transform}
-.project-drag-indicator.is-visible{opacity:1;transform:translate(14px,14px) scale(1)}
+.form-submit:disabled{cursor:wait;opacity:.7;transform:none}
 @media(max-width:760px){.work-footer{font-size:13px}.work-footer a{font-size:13px}}
 @media(max-width:760px){.hero__intro p{font-size:20px}}
 p:not(.contact-kicker):not(.experience-eyebrow){font-size:16px}
