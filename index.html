@@ -47,9 +47,23 @@
   </script>
   <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-5NZGBJNL"></script>
   <link rel="icon" href="assets/iso-lemos.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/RebelRush.otf" as="font" type="font/otf" crossorigin>
   <link rel="stylesheet" href="styles.css">
+  <noscript><style>.loading-screen{display:none!important}</style></noscript>
 </head>
 <body>
+  <div class="loading-screen" id="loading-screen" role="dialog" aria-modal="true" aria-label="Welcome · Bienvenido">
+    <img class="loading-screen__logo" src="assets/loader-franco.svg" alt="Franco Lemos — diseño y desarrollo">
+    <img class="loading-screen__badge" src="assets/loader-we-can-do-it.svg" alt="" aria-hidden="true">
+    <div class="loading-screen__center">
+      <h1 class="loading-screen__word" aria-live="off">WELCOME</h1>
+      <div class="loading-screen__progress" role="progressbar" aria-label="Cargando / Loading" aria-valuemin="0" aria-valuemax="100">
+        <span></span>
+      </div>
+    </div>
+    <img class="loading-screen__power" src="assets/loader-power.svg" alt="" aria-hidden="true">
+    <img class="loading-screen__mate" src="assets/loader-mate.svg" alt="" aria-hidden="true">
+  </div>
   <div class="announcement" aria-label="Disponibilidad"><p>Agenda abierta para proyectos 2027 · Product design, UX/UI y desarrollo web. <a href="#contacto">Hablemos</a></p></div>
 
   <header class="site-header wrap">
@@ -128,7 +142,7 @@
       <div class="experience-layout wrap">
         <div class="experience-intro">
           <p class="experience-eyebrow">MI EXPERIENCIA</p>
-          <h2 id="experience-title">UX que conecta<br>personas, productos y negocios.</h2>
+          <h2 id="experience-title">UX que conecta<br>personas, productos<br>y negocios.</h2>
           <p>Vengo del diseño industrial y desde 2021 diseño productos digitales. Hoy, de vuelta como freelance, conecto UX research, estrategia, UI, frontend y analítica para llevar cada desafío del discovery a la implementación.</p>
         </div>
         <div class="experience-list">

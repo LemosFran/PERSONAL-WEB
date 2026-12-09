@@ -174,7 +174,7 @@ const languageCopy = {
   '.work-footer > span': ['Have a digital challenge in mind?'],
   '.work-footer > a': ['Let’s talk about your project <span>↗</span>'],
   '.experience-eyebrow': ['MY EXPERIENCE'],
-  '#experience-title': ['UX that connects<br>people, products, and business.'],
+  '#experience-title': ['UX that connects<br>people, products,<br>and business.'],
   '.experience-intro > p:last-child': ['With a background in industrial design, I’ve been designing digital products since 2021. Now back to freelancing, I connect UX research, strategy, UI, frontend, and analytics to take each challenge from discovery through implementation.'],
   '.experience-projects p': [
     'Shopify redesign and development. Improved the checkout and increased its completion rate by 32% in three months.',
@@ -310,3 +310,76 @@ document.querySelectorAll('[data-language-toggle]').forEach((button) => {
 
 const savedLanguage = localStorage.getItem('portfolio-language');
 if (savedLanguage === 'en') setLanguage('en');
+
+const revealTargets = document.querySelectorAll(
+  '.brands-wrap, .work-heading, .project-card, .experience-intro, .experience-list, .booking-cta__content, .certifications-heading, .cert-card, .contact-copy, .contact-form, .site-footer > *',
+);
+const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+if (!prefersReducedMotion && 'IntersectionObserver' in window) {
+  const revealObserver = new IntersectionObserver((entries, observer) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add('is-visible');
+      observer.unobserve(entry.target);
+    });
+  }, { threshold: 0.16, rootMargin: '0px 0px -48px 0px' });
+
+  const staggerCounts = new Map();
+  revealTargets.forEach((element) => {
+    const direction = element.matches('.contact-copy, .experience-intro')
+      ? 'left'
+      : element.matches('.contact-form, .experience-list')
+        ? 'right'
+        : 'up';
+    const staggerGroup = element.matches('.project-card, .cert-card')
+      ? `${element.parentElement.className}:${element.matches('.project-card') ? 'project' : 'certificate'}`
+      : null;
+    const staggerIndex = staggerGroup ? staggerCounts.get(staggerGroup) || 0 : 0;
+    if (staggerGroup) staggerCounts.set(staggerGroup, staggerIndex + 1);
+
+    element.classList.add('scroll-reveal');
+    element.dataset.reveal = direction;
+    element.style.setProperty('--reveal-delay', `${Math.min(staggerIndex * 75, 450)}ms`);
+    revealObserver.observe(element);
+  });
+}
+
+const loadingScreen = document.querySelector('#loading-screen');
+if (loadingScreen) {
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reducedMotion) {
+    loadingScreen.remove();
+  } else {
+    document.body.classList.add('loading-active');
+    const loadingWord = loadingScreen.querySelector('.loading-screen__word');
+    const progressBar = loadingScreen.querySelector('.loading-screen__progress span');
+    const words = ['WELCOME', 'BIENVENIDO'];
+    const typeSpeed = 92;
+    const wordPause = 300;
+    const finalPause = 420;
+    const totalDuration = words.reduce((duration, word) => duration + word.length * typeSpeed, 0)
+      + wordPause + finalPause + 550;
+    progressBar.style.setProperty('--loading-duration', `${totalDuration}ms`);
+
+    const wait = (duration) => new Promise((resolve) => window.setTimeout(resolve, duration));
+    const typeWord = async (word) => {
+      loadingWord.textContent = '';
+      for (const letter of word) {
+        loadingWord.textContent += letter;
+        await wait(typeSpeed);
+      }
+    };
+
+    (async () => {
+      await typeWord(words[0]);
+      await wait(wordPause);
+      await typeWord(words[1]);
+      await wait(finalPause);
+      loadingScreen.classList.add('is-dismissed');
+      await wait(600);
+      loadingScreen.remove();
+      document.body.classList.remove('loading-active');
+    })();
+  }
+}
