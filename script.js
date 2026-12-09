@@ -39,12 +39,21 @@ menu.querySelectorAll('a').forEach((link) => {
 document.querySelector('#contact-form').addEventListener('submit', async (event) => {
   event.preventDefault();
   const form = event.currentTarget;
-  const formData = Object.fromEntries(new FormData(form).entries());
+  const formData = new FormData(form);
   const status = form.querySelector('.form-note');
   const submitButton = form.querySelector('.form-submit');
-  if (formData._honey) return;
+  if (formData.get('_honey')) return;
 
   const isEnglish = activeLanguage === 'en';
+  const firstName = formData.get('nombre');
+  const lastName = formData.get('apellido');
+  formData.append(
+    '_subject',
+    isEnglish
+      ? `Portfolio inquiry from ${firstName} ${lastName}`
+      : `Consulta desde el portfolio de ${firstName} ${lastName}`,
+  );
+
   submitButton.disabled = true;
   submitButton.textContent = isEnglish ? 'Sending…' : 'Enviando…';
   status.textContent = isEnglish ? 'Sending your message…' : 'Enviando tu mensaje…';
@@ -52,15 +61,8 @@ document.querySelector('#contact-form').addEventListener('submit', async (event)
   try {
     const response = await fetch('https://formsubmit.co/ajax/lemosf199@gmail.com', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify({
-        ...formData,
-        _subject: isEnglish
-          ? `Portfolio inquiry from ${formData.nombre} ${formData.apellido}`
-          : `Consulta desde el portfolio de ${formData.nombre} ${formData.apellido}`,
-        _template: 'table',
-        _captcha: 'false',
-      }),
+      headers: { Accept: 'application/json' },
+      body: formData,
     });
     const result = await response.json();
     if (!response.ok || result.success === false || result.success === 'false') {
@@ -138,7 +140,7 @@ const languageCopy = {
   '.desktop-nav a': ['Profile', 'Projects', 'Experience', 'Clients', 'What I do'],
   '.mobile-menu a': ['Profile ', 'Projects ', 'Experience ', 'Clients ', 'What I do ', 'Let’s talk '],
   '.contact-pill': ['Let’s talk'],
-  '.hero__title span': ['FROM IDEA', 'TO PRODUCT', 'WITH REAL IMPACT'],
+  '.hero__title span': ['SHAPING IDEAS', 'IN THE MOST', 'CREATIVE WAY', 'POSSIBLE'],
   '.hero__intro p': ['I’m a UX/UI Product Designer and web developer. I research, design, and build accessible, scalable experiences focused on people and business goals.'],
   '.hero__intro .primary-button': ['View projects'],
   '.hero__side-note': ['From idea<br>to product.'],
@@ -173,7 +175,7 @@ const languageCopy = {
   '.work-footer > a': ['Let’s talk about your project <span>↗</span>'],
   '.experience-eyebrow': ['MY EXPERIENCE'],
   '#experience-title': ['UX that connects<br>people, products, and business.'],
-  '.experience-intro > p:last-child': ['With a background in industrial design, I’ve been designing digital products since 2024. Now back to freelancing, I connect UX research, strategy, UI, frontend, and analytics to take each challenge from discovery through implementation.'],
+  '.experience-intro > p:last-child': ['With a background in industrial design, I’ve been designing digital products since 2021. Now back to freelancing, I connect UX research, strategy, UI, frontend, and analytics to take each challenge from discovery through implementation.'],
   '.experience-projects p': [
     'Shopify redesign and development. Improved the checkout and increased its completion rate by 32% in three months.',
     'DTC e-commerce architecture, homepage, and cart drawer; cross-selling, upselling, reusable components, and edge cases.',
