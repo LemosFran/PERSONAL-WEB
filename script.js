@@ -352,29 +352,28 @@ if (loadingScreen) {
     loadingScreen.remove();
   } else {
     document.body.classList.add('loading-active');
-    const loadingWord = loadingScreen.querySelector('.loading-screen__word');
+    const loadingLines = loadingScreen.querySelectorAll('.loading-screen__word span');
     const progressBar = loadingScreen.querySelector('.loading-screen__progress span');
-    const words = ['WELCOME', 'BIENVENIDO'];
-    const typeSpeed = 92;
-    const wordPause = 300;
-    const finalPause = 420;
-    const totalDuration = words.reduce((duration, word) => duration + word.length * typeSpeed, 0)
-      + wordPause + finalPause + 550;
+    const lines = activeLanguage === 'en'
+      ? ['BE EVERYBODY', 'WELCOME...']
+      : ['SEAN TODOS', 'BIENVENIDOS...'];
+    const typeSpeed = 72;
+    const linePause = 260;
+    const finalPause = 350;
+    const totalDuration = lines.reduce((duration, line) => duration + line.length * typeSpeed, 0)
+      + linePause + finalPause + 550;
     progressBar.style.setProperty('--loading-duration', `${totalDuration}ms`);
 
     const wait = (duration) => new Promise((resolve) => window.setTimeout(resolve, duration));
-    const typeWord = async (word) => {
-      loadingWord.textContent = '';
-      for (const letter of word) {
-        loadingWord.textContent += letter;
-        await wait(typeSpeed);
-      }
-    };
 
     (async () => {
-      await typeWord(words[0]);
-      await wait(wordPause);
-      await typeWord(words[1]);
+      for (const [lineIndex, line] of lines.entries()) {
+        for (const letter of line) {
+          loadingLines[lineIndex].textContent += letter;
+          await wait(typeSpeed);
+        }
+        if (lineIndex < lines.length - 1) await wait(linePause);
+      }
       await wait(finalPause);
       loadingScreen.classList.add('is-dismissed');
       await wait(600);
