@@ -305,7 +305,11 @@ function setLanguage(language) {
 }
 
 document.querySelectorAll('[data-language-toggle]').forEach((button) => {
-  button.addEventListener('click', () => setLanguage(activeLanguage === 'es' ? 'en' : 'es'));
+  button.addEventListener('click', () => {
+    const selectedLanguage = activeLanguage === 'es' ? 'en' : 'es';
+    localStorage.setItem('portfolio-language', selectedLanguage);
+    window.location.reload();
+  });
 });
 
 const savedLanguage = localStorage.getItem('portfolio-language');
